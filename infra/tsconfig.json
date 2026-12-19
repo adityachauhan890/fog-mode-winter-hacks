@@ -1,0 +1,8 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "handlers",
+    "types": ["node", "aws-lambda"]
+  },
+  "include": ["handlers"]
+}

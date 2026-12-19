@@ -1,0 +1,252 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Fog Mode — winter train-connection risk & recovery engine. Zero-NAT, zero-VPC,
+  zero-RDS/EC2 serverless stack: HTTP API + two Lambdas (nodejs24.x, esbuild),
+  4 DynamoDB tables (PAY_PER_REQUEST), one SNS email topic with per-journey
+  FilterPolicy, and a custom EventBridge bus alongside a 5-minute schedule.
+
+Globals:
+  Function:
+    Runtime: nodejs24.x
+    Architectures: [arm64]
+    MemorySize: 256
+    Timeout: 15
+
+Parameters:
+  Stage:
+    Type: String
+    Default: dev
+
+Resources:
+  # ---------------------------------------------------------------------------
+  # DynamoDB
+  # ---------------------------------------------------------------------------
+  JourneysTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: journeyId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: journeyId
+          KeyType: HASH
+
+  TelemetrySnapshotsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: journeyId
+          AttributeType: S
+        - AttributeName: pingEpochMillis
+          AttributeType: N
+      KeySchema:
+        - AttributeName: journeyId
+          KeyType: HASH
+        - AttributeName: pingEpochMillis
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  AlertLedgerTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: idempotencyKey
+          AttributeType: S
+      KeySchema:
+        - AttributeName: idempotencyKey
+          KeyType: HASH
+
+  ExecutionTraceTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: journeyId
+          AttributeType: S
+        - AttributeName: traceEpochMillis
+          AttributeType: N
+      KeySchema:
+        - AttributeName: journeyId
+          KeyType: HASH
+        - AttributeName: traceEpochMillis
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  # ---------------------------------------------------------------------------
+  # SNS + EventBridge
+  # ---------------------------------------------------------------------------
+  FogModeAlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub fog-mode-alerts-${Stage}
+
+  FogModeBus:
+    Type: AWS::Events::EventBus
+    Properties:
+      Name: !Sub fog-mode-telemetry-${Stage}
+
+  # ---------------------------------------------------------------------------
+  # HTTP API
+  # ---------------------------------------------------------------------------
+  FogModeHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: ["*"]
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [content-type]
+
+  # ---------------------------------------------------------------------------
+  # Lambdas
+  # ---------------------------------------------------------------------------
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: handlers/api/
+      Handler: index.handler
+      Environment:
+        Variables:
+          JOURNEYS_TABLE: !Ref JourneysTable
+          TELEMETRY_TABLE: !Ref TelemetrySnapshotsTable
+          LEDGER_TABLE: !Ref AlertLedgerTable
+          TRACE_TABLE: !Ref ExecutionTraceTable
+          ALERTS_TOPIC_ARN: !Ref FogModeAlertsTopic
+          FOG_BUS_NAME: !Ref FogModeBus
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref JourneysTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TelemetrySnapshotsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AlertLedgerTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ExecutionTraceTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt FogModeAlertsTopic.TopicName
+        - Statement:
+            - Effect: Allow
+              Action:
+                - sns:Subscribe
+                - sns:GetSubscriptionAttributes
+                - sns:SetSubscriptionAttributes
+                - sns:ListSubscriptionsByTopic
+              Resource: !Ref FogModeAlertsTopic
+            - Effect: Allow
+              Action:
+                - events:PutEvents
+              Resource: !GetAtt FogModeBus.Arn
+      Events:
+        CreateJourney:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogModeHttpApi
+            Path: /journeys
+            Method: POST
+        GetJourney:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogModeHttpApi
+            Path: /journeys/{journeyId}
+            Method: GET
+        ChaosInjection:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogModeHttpApi
+            Path: /journeys/{journeyId}/chaos
+            Method: POST
+        ManualEvaluate:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogModeHttpApi
+            Path: /journeys/{journeyId}/evaluate
+            Method: POST
+        Subscribe:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogModeHttpApi
+            Path: /journeys/{journeyId}/subscribe
+            Method: POST
+        SubscriptionStatus:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogModeHttpApi
+            Path: /journeys/{journeyId}/subscription-status
+            Method: GET
+        GetTraces:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FogModeHttpApi
+            Path: /journeys/{journeyId}/traces
+            Method: GET
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: "node24"
+        Sourcemap: true
+        EntryPoints: [index.ts]
+        External: ["@aws-sdk/*"]
+
+  EvaluatorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: handlers/evaluator/
+      Handler: index.handler
+      Environment:
+        Variables:
+          JOURNEYS_TABLE: !Ref JourneysTable
+          TELEMETRY_TABLE: !Ref TelemetrySnapshotsTable
+          LEDGER_TABLE: !Ref AlertLedgerTable
+          TRACE_TABLE: !Ref ExecutionTraceTable
+          ALERTS_TOPIC_ARN: !Ref FogModeAlertsTopic
+          FOG_BUS_NAME: !Ref FogModeBus
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref JourneysTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TelemetrySnapshotsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AlertLedgerTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ExecutionTraceTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt FogModeAlertsTopic.TopicName
+      Events:
+        ScheduledSweep:
+          Type: Schedule
+          Properties:
+            Schedule: rate(5 minutes)
+        TelemetryUpdated:
+          Type: EventBridgeRule
+          Properties:
+            EventBusName: !Ref FogModeBus
+            Pattern:
+              source: ["fogmode.telemetry"]
+              detail-type: ["TelemetryUpdated"]
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: "node24"
+        Sourcemap: true
+        EntryPoints: [index.ts]
+        External: ["@aws-sdk/*"]
+
+Outputs:
+  ApiUrl:
+    Description: Base URL of the Fog Mode HTTP API
+    Value: !Sub "https://${FogModeHttpApi}.execute-api.${AWS::Region}.amazonaws.com/"
+  AlertsTopicArn:
+    Description: SNS topic ARN for email alert subscriptions
+    Value: !Ref FogModeAlertsTopic
+  FogModeBusName:
+    Description: Custom EventBridge bus name for telemetry events
+    Value: !Ref FogModeBus

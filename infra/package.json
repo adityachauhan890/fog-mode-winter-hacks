@@ -1,0 +1,22 @@
+{
+  "name": "@fogmode/infra",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fogmode/engine": "*",
+    "@aws-sdk/client-dynamodb": "^3.709.0",
+    "@aws-sdk/lib-dynamodb": "^3.709.0",
+    "@aws-sdk/client-sns": "^3.709.0",
+    "@aws-sdk/client-eventbridge": "^3.709.0",
+    "ulid": "^2.3.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "@types/aws-lambda": "^8.10.146",
+    "@types/node": "^22.10.2"
+  }
+}
