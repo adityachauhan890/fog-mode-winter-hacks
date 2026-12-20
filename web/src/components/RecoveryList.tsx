@@ -21,7 +21,7 @@ function TicketRow({ train, isRecommended, isAggressive }: { train: RankedTrain;
       <span className="absolute -left-1.5 top-1/2 h-3 w-3 -translate-y-1/2 rounded-full bg-canvas" />
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="tnum shrink-0 font-mono font-bold text-slate-200">{train.trainNumber}</span>
+        <span className="tnum shrink-0 font-mono font-semibold text-slate-200">{train.trainNumber}</span>
         <span className="shrink-0 rounded border border-slate-700/60 bg-white/[0.03] px-1.5 py-0.5 font-mono text-[10px] text-slate-400">
           PF {train.platform}
         </span>

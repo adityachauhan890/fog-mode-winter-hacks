@@ -97,7 +97,7 @@ export function SubscribeForm({ journeyId }: SubscribeFormProps) {
         {smsOpen && (
           <div className="border-t border-slate-800 px-3 py-3">
             <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-dashed border-watch/50 bg-watch/10 px-2 py-0.5 text-[10px] font-semibold text-amber-400">
-              SIMULATED PREVIEW — NOT A REAL SMS
+              Simulated preview — not a real SMS
             </div>
             <div className="max-w-xs rounded-lg border border-slate-700/60 bg-canvas/60 p-3 font-mono text-[11px] text-slate-400">
               <div className="mb-1 text-slate-600">FOG-MODE → {email || "+91 •••• ••••••"}</div>

@@ -37,15 +37,13 @@ export function ChaosSimulator({ disabled, loadingPreset, onTrigger }: ChaosSimu
             className="group relative overflow-hidden rounded-lg border border-slate-700/60 bg-elevated p-3 text-left transition active:scale-[0.98] hover:border-frost/50 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <div className="flex items-start gap-2.5">
-              <span className="tnum mt-0.5 shrink-0 font-mono text-xs font-bold text-frost/80">
+              <span className="tnum mt-0.5 shrink-0 font-mono text-xs font-semibold text-frost/80">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-semibold text-slate-100">{meta.label}</div>
                 <div className="mt-0.5 text-xs text-slate-500">{CHAOS_PRESETS[preset].description}</div>
-                <div className="mt-1 text-[10px] font-medium uppercase tracking-wide text-slate-600">
-                  {meta.subtitle}
-                </div>
+                <div className="mt-1 text-[10px] font-medium text-slate-600">{meta.subtitle}</div>
               </div>
             </div>
 

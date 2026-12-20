@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@fogmode/engine": "*",
+    "@lucasmarkes/hairline": "^0.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "ulid": "^2.3.0"

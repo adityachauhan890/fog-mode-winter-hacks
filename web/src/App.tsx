@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
+import { Terrain } from "@lucasmarkes/hairline/react";
 import { evaluateTick, rankConnectingTrains, type ChaosPresetName, type ConnectionState } from "@fogmode/engine";
 import { ChaosSimulator } from "./components/ChaosSimulator.js";
 import { ConnectionRiskCard } from "./components/ConnectionRiskCard.js";
@@ -184,7 +185,23 @@ export default function App() {
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:gap-4">
           <div className="flex items-center gap-2">
             <FogMarkIcon />
-            <span className="text-base font-bold tracking-tight text-slate-100">Fog Mode</span>
+            <span className="text-base font-semibold text-slate-100">Fog Mode</span>
+            <div
+              aria-hidden="true"
+              className="hidden h-8 w-10 shrink-0 overflow-hidden rounded-sm motion-reduce:pointer-events-none sm:block"
+              style={
+                {
+                  "--hairline-plate": "var(--color-canvas)",
+                  "--hairline-hi": "var(--color-frost)",
+                  "--hairline-edge": "#94a3b8",
+                  "--hairline-mid": "#475569",
+                  "--hairline-lo": "#1e293b",
+                  "--hairline-stroke": "0.85",
+                } as CSSProperties
+              }
+            >
+              <Terrain theme="dark" intensity={0.35} />
+            </div>
           </div>
 
           <div className="hidden min-w-0 flex-1 items-center gap-2 font-mono text-xs text-slate-500 sm:flex">
@@ -197,7 +214,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setShowForm((v) => !v)}
-              className="hidden rounded-full border border-slate-700/60 px-3 py-1 text-xs font-semibold text-slate-300 transition hover:border-frost/50 hover:text-frost sm:inline-block"
+              className="hidden rounded-full border border-slate-700/60 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:border-frost/50 hover:text-frost sm:inline-block"
             >
               + New Trip
             </button>
@@ -231,7 +248,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setShowForm((v) => !v)}
-            className="rounded-full border border-slate-700/60 px-3 py-1 text-xs font-semibold text-slate-300"
+            className="rounded-full border border-slate-700/60 px-3 py-1.5 text-xs font-semibold text-slate-300"
           >
             + New Trip
           </button>

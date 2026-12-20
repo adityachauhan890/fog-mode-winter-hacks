@@ -56,7 +56,7 @@ function StationStop({ code }: { code: string }) {
   return (
     <div className="flex shrink-0 flex-col items-center gap-1">
       <span className="h-2.5 w-2.5 rounded-full border-2 border-frost bg-canvas" />
-      <span className="font-mono text-xs font-bold tracking-wide text-slate-200">{code}</span>
+      <span className="font-mono text-xs font-semibold tracking-wide text-slate-200">{code}</span>
     </div>
   );
 }
@@ -82,7 +82,7 @@ function JunctionIcon({ code, scenario }: { code: string; scenario: PlatformTran
           <path d="M3 10h14M10 3v14M6 6l8 8M14 6l-8 8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
         </svg>
       </div>
-      <span className="font-mono text-xs font-bold tracking-wide text-slate-200">{code}</span>
+      <span className="font-mono text-xs font-semibold tracking-wide text-slate-200">{code}</span>
       <span className="whitespace-nowrap text-[9px] text-slate-500">{SCENARIO_SHORT[scenario]}</span>
     </div>
   );

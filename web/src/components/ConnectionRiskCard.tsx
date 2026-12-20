@@ -62,10 +62,10 @@ export function ConnectionRiskCard(props: ConnectionRiskCardProps) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span
-            className={`rounded-full border px-3 py-1 text-sm font-bold tracking-wide ${STATE_BADGE_CLASS[state]} ${pulse ? "state-pulse" : ""}`}
+            className={`rounded-full border px-3 py-1 text-sm font-semibold tracking-wide ${STATE_BADGE_CLASS[state]} ${pulse ? "state-pulse" : ""}`}
             style={{ "--pulse-color": STATE_HEX[state] } as CSSProperties}
           >
-            {STATE_LABEL[state].toUpperCase()}
+            {STATE_LABEL[state]}
           </span>
           <span
             className={`tnum rounded-full border px-2 py-0.5 text-xs font-semibold ${
@@ -81,7 +81,7 @@ export function ConnectionRiskCard(props: ConnectionRiskCardProps) {
       <div className="mt-4 flex items-center gap-4">
         <ConfidenceGauge confidence={confidence} />
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Telemetry freshness</div>
+          <div className="text-[11px] font-semibold text-slate-500">Telemetry freshness</div>
           <span
             className={`mt-1 inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium ${
               freshness.isFresh

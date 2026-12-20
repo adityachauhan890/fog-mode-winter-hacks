@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark" />
+<meta name="description" content="Two design directions for the Fog Mode hero connection-risk card, built from the same headline and the same live AWS data." />
+<title>Fog Mode: risk card, two directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+  rel="stylesheet"
+/>
+<style>
+/* Hallmark · component: card (two variants) · genre: editorial + modern-minimal · theme: project tokens (Fog Mode) · states: n/a, non-interactive data card · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P; the argument is "two honest layouts for one risk number," a comparison rather than a stance, sharpened by keeping the data byte-for-byte identical so the gap is purely compositional */
+/* Hallmark · scope: component exploration, not wired into ConnectionRiskCard.tsx; existing project tokens reused, no theme dealt */
+/* Hallmark · waive 74 · --color-panel #0f172a and --color-ink-faint #64748b already live in the project's own web/src/index.css · reused verbatim for continuity, not a dealt theme's stock swatch */
+/* Hallmark · waive 26b · zero interactive elements in this card · a static data readout, no button, link, input or aria-disabled anywhere in it */
+
+:root {
+  /* reused verbatim from web/src/index.css — no new hues introduced */
+  --color-canvas: #090e1a;
+  --color-panel: #0f172a;
+  --color-elevated: #151f32;
+  --color-surface-2: #1a2436;
+
+  --color-frost: #38bdf8;
+  --color-signal: #0ea5e9;
+
+  --color-safe: #10b981;
+  --color-watch: #f59e0b;
+  --color-at-risk: #f97316;
+  --color-missed: #ef4444;
+
+  /* text-on-dark pairs (gate 41): the fill above is for dots and hairlines,
+     the -ink below is what actually sits on panel/canvas as text */
+  --color-safe-ink: #34d399;
+  --color-watch-ink: #fbbf24;
+  --color-at-risk-ink: #fb923c;
+  --color-missed-ink: #f87171;
+
+  --color-ink: #e2e8f0;
+  --color-ink-soft: #cbd5e1;
+  --color-ink-muted: #94a3b8;
+  --color-ink-faint: #64748b;
+
+  --color-border: rgba(148, 163, 184, 0.14);
+  --color-border-strong: rgba(148, 163, 184, 0.26);
+  --color-focus: #38bdf8;
+
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+
+  --dur-micro: 120ms;
+  --dur-short: 320ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { color-scheme: dark; }
+
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  padding: var(--space-12) var(--space-5) var(--space-16);
+}
+
+::selection { background: var(--color-frost); color: var(--color-canvas); }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-thumb { background: var(--color-elevated); border-radius: var(--radius-sm); }
+* { scrollbar-color: var(--color-elevated) var(--color-canvas); }
+
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  transition: none;
+}
+
+.tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+
+.fm-page {
+  max-width: 1360px;
+  margin: 0 auto;
+}
+
+.fm-intro {
+  max-width: 62ch;
+  margin: 0 0 var(--space-10);
+}
+
+.fm-eyebrow-note {
+  font-size: 0.8125rem;
+  color: var(--color-ink-faint);
+  margin: 0 0 var(--space-2);
+}
+
+.fm-h1 {
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  margin: 0 0 var(--space-3);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.fm-lede {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--color-ink-muted);
+  margin: 0;
+}
+
+.fm-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-10);
+}
+
+@media (min-width: 76rem) {
+  .fm-compare { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+figure.fm-slot { margin: 0; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+
+.fm-slot figcaption {
+  font-size: 0.8125rem;
+  color: var(--color-ink-faint);
+}
+
+.fm-slot figcaption strong {
+  color: var(--color-ink-soft);
+  font-weight: 600;
+}
+
+.live-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-watch);
+  margin-right: var(--space-2);
+  flex: none;
+}
+
+/* ============== shared card surface ============== */
+.card {
+  background: var(--color-panel);
+  color: var(--color-ink);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card { animation: fm-settle var(--dur-short) var(--ease-out) both; }
+}
+@keyframes fm-settle {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   EDITORIAL — asymmetric, hairline rules, type carries the number
+   ============================================================ */
+.card--editorial {
+  display: grid;
+  grid-template-columns: minmax(0, 0.34fr) minmax(0, 0.66fr);
+  padding: var(--space-8);
+  gap: var(--space-8);
+}
+
+@media (max-width: 40rem) {
+  .card--editorial { grid-template-columns: minmax(0, 1fr); }
+}
+
+.ed-anchor {
+  border-right: 1px solid var(--color-border);
+  padding-right: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+@media (max-width: 40rem) {
+  .ed-anchor { border-right: none; border-bottom: 1px solid var(--color-border); padding-right: 0; padding-bottom: var(--space-6); }
+}
+
+.ed-state {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--color-watch-ink);
+}
+
+.ed-margin {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(2.75rem, 2.2rem + 2vw, 3.75rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+
+.ed-margin-unit {
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--color-ink-faint);
+  margin-left: var(--space-1);
+}
+
+.ed-margin-caption {
+  margin: var(--space-1) 0 0;
+  font-size: 0.9375rem;
+  color: var(--color-ink-muted);
+}
+
+.ed-rule {
+  height: 1px;
+  background: var(--color-border);
+  margin: var(--space-4) 0;
+}
+
+.ed-confidence {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--color-ink-muted);
+}
+
+.ed-confidence-figure {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--color-ink-soft);
+}
+
+.ed-fresh {
+  margin: var(--space-1) 0 0;
+  font-size: 0.8125rem;
+  color: var(--color-ink-faint);
+  display: flex;
+  align-items: center;
+}
+
+.ed-body { min-width: 0; display: flex; flex-direction: column; gap: var(--space-6); }
+
+.ed-headline {
+  margin: 0;
+  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.ed-sub {
+  margin: calc(var(--space-3) * -1) 0 0;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--color-ink-muted);
+  max-width: 48ch;
+}
+
+.ed-timeline-track {
+  position: relative;
+  height: var(--space-6);
+  border-top: 1px solid var(--color-border);
+}
+
+.ed-buffer-rule {
+  position: absolute;
+  top: -2px;
+  height: 4px;
+  border-top: 1px solid var(--color-frost);
+  border-bottom: 1px solid var(--color-frost);
+  opacity: 0.55;
+}
+
+.ed-tick {
+  position: absolute;
+  top: -4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-panel);
+  border: 2px solid var(--color-ink-faint);
+  transform: translateX(-50%);
+}
+
+.ed-tick--expected {
+  border-color: var(--color-frost);
+  background: var(--color-frost);
+}
+
+.ed-tick--cutoff {
+  top: -6px;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  transform: translateX(-50%) rotate(45deg);
+  border-color: var(--color-ink-faint);
+  background: var(--color-panel);
+}
+
+.ed-timeline-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+.ed-timeline-labels div {
+  font-size: 0.8125rem;
+  color: var(--color-ink-faint);
+  line-height: 1.5;
+}
+
+.ed-timeline-labels .tnum {
+  display: block;
+  font-size: 0.9375rem;
+  color: var(--color-ink-soft);
+  font-weight: 600;
+}
+
+.ed-breakdown-lede {
+  margin: 0 0 var(--space-3);
+  font-size: 0.9375rem;
+  color: var(--color-ink-soft);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-5);
+}
+
+.ed-breakdown-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  font-size: 0.9375rem;
+  color: var(--color-ink-muted);
+}
+
+.ed-breakdown-list .tnum {
+  color: var(--color-ink-soft);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  margin-right: var(--space-1);
+}
+
+.ed-source {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--color-ink-faint);
+}
+
+/* ============================================================
+   MINIMAL — dense grid, thin dividers, one accent cell
+   ============================================================ */
+.card--minimal {
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.mn-head { display: flex; flex-direction: column; gap: var(--space-3); }
+
+.mn-chip {
+  align-self: flex-start;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-watch-ink);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  padding: var(--space-1) var(--space-3);
+}
+
+.mn-headline {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.mn-sub {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+  max-width: 50ch;
+}
+
+.mn-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.mn-stat {
+  padding: var(--space-4);
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mn-stat:nth-child(2n) { border-right: none; }
+.mn-stat:nth-last-child(-n+2) { border-bottom: none; }
+
+.mn-stat--accent { background: var(--color-surface-2); }
+
+.mn-stat-value {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.mn-stat--accent .mn-stat-value { color: var(--color-watch-ink); }
+
+.mn-stat-label {
+  margin: var(--space-1) 0 0;
+  font-size: 0.8125rem;
+  color: var(--color-ink-faint);
+  display: flex;
+  align-items: center;
+}
+
+.mn-timeline {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.mn-timeline-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  font-size: 0.875rem;
+  color: var(--color-ink-muted);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mn-timeline-row:last-child { border-bottom: none; }
+
+.mn-timeline-row--cutoff { color: var(--color-ink-soft); }
+.mn-timeline-row--cutoff .tnum { font-weight: 600; }
+
+.mn-timeline-row .tnum { color: var(--color-ink-soft); }
+
+.mn-buffer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-4);
+  font-size: 0.8125rem;
+  color: var(--color-ink-faint);
+}
+
+.mn-buffer b {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--color-ink-soft);
+}
+
+.mn-source {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--color-ink-faint);
+}
+
+.fm-footnote {
+  max-width: 62ch;
+  margin: var(--space-12) 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--color-ink-faint);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-5);
+}
+</style>
+</head>
+<body>
+  <div class="fm-page">
+    <div class="fm-intro">
+      <h1 class="fm-h1">One card, two directions, the same headline and the same live data</h1>
+      <p class="fm-lede">One asymmetric and typographic, one dense and gridded. Nothing below differs between them except composition.</p>
+    </div>
+
+    <div class="fm-compare">
+      <figure class="fm-slot">
+        <article class="card card--editorial" aria-label="Editorial direction">
+          <div class="ed-anchor">
+            <p class="ed-state" role="status">Watch</p>
+            <p class="ed-margin">+7<span class="ed-margin-unit">min</span></p>
+            <p class="ed-margin-caption">margin to spare</p>
+            <div class="ed-rule"></div>
+            <p class="ed-confidence"><span class="ed-confidence-figure tnum">93%</span> confidence</p>
+            <p class="ed-fresh"><span class="live-dot" aria-hidden="true"></span>Fresh, pinged 2 minutes ago</p>
+          </div>
+
+          <div class="ed-body">
+            <div>
+              <h2 class="ed-headline">Your connection through Kanpur Central is on watch</h2>
+              <p class="ed-sub">Train 15009 still beats the connection by 7 minutes, after a 15-minute delay on train 12002.</p>
+            </div>
+
+            <div>
+              <div class="ed-timeline-track">
+                <span class="ed-buffer-rule" style="left: 16.1%; width: 49.3%;"></span>
+                <span class="ed-tick" style="left: 6.9%;"></span>
+                <span class="ed-tick ed-tick--expected" style="left: 16.1%;"></span>
+                <span class="ed-tick" style="left: 34.6%;"></span>
+                <span class="ed-tick ed-tick--cutoff" style="left: 93.1%;"></span>
+              </div>
+              <div class="ed-timeline-labels">
+                <div><span class="tnum">7:10 PM</span>earliest</div>
+                <div><span class="tnum">7:13 PM</span>expected</div>
+                <div><span class="tnum">7:19 PM</span>worst case</div>
+                <div><span class="tnum">7:38 PM</span>train 15009 departs</div>
+              </div>
+            </div>
+
+            <div>
+              <p class="ed-breakdown-lede">The 16-minute transfer buffer, in full:</p>
+              <ul class="ed-breakdown-list">
+                <li><span class="tnum">5 min</span>base walk</li>
+                <li><span class="tnum">+3 min</span>platform swap</li>
+                <li><span class="tnum">+2.4 min</span>fog/crowd</li>
+                <li><span class="tnum">+5 min</span>mobility</li>
+              </ul>
+            </div>
+
+            <p class="ed-source">Live AWS backend</p>
+          </div>
+        </article>
+        <figcaption><strong>Editorial.</strong> Asymmetric column, hairline rules, the number set large enough to read as the headline’s proof.</figcaption>
+      </figure>
+
+      <figure class="fm-slot">
+        <article class="card card--minimal" aria-label="Minimal direction">
+          <div class="mn-head">
+            <span class="mn-chip" role="status">Watch</span>
+            <h2 class="mn-headline">Your connection through Kanpur Central is on watch</h2>
+            <p class="mn-sub">Train 15009 still beats the connection by 7 minutes, after a 15-minute delay on train 12002.</p>
+          </div>
+
+          <div class="mn-stats">
+            <div class="mn-stat mn-stat--accent">
+              <p class="mn-stat-value tnum">+7 min</p>
+              <p class="mn-stat-label">margin</p>
+            </div>
+            <div class="mn-stat">
+              <p class="mn-stat-value tnum">93%</p>
+              <p class="mn-stat-label">confidence</p>
+            </div>
+            <div class="mn-stat">
+              <p class="mn-stat-value tnum">16 min</p>
+              <p class="mn-stat-label">required buffer</p>
+            </div>
+            <div class="mn-stat">
+              <p class="mn-stat-value tnum">2 min</p>
+              <p class="mn-stat-label"><span class="live-dot" aria-hidden="true"></span>fresh, pinged ago</p>
+            </div>
+          </div>
+
+          <div class="mn-timeline">
+            <div class="mn-timeline-row"><span>earliest</span><span class="tnum">7:10 PM</span></div>
+            <div class="mn-timeline-row"><span>expected</span><span class="tnum">7:13 PM</span></div>
+            <div class="mn-timeline-row"><span>worst case</span><span class="tnum">7:19 PM</span></div>
+            <div class="mn-timeline-row mn-timeline-row--cutoff"><span>train 15009 departs</span><span class="tnum">7:38 PM</span></div>
+          </div>
+
+          <div class="mn-buffer">
+            <span>base walk <b class="tnum">5m</b></span>
+            <span>platform swap <b class="tnum">+3m</b></span>
+            <span>fog/crowd <b class="tnum">+2.4m</b></span>
+            <span>mobility <b class="tnum">+5m</b></span>
+          </div>
+
+          <p class="mn-source">Live AWS backend</p>
+        </article>
+        <figcaption><strong>Minimal.</strong> One accent cell, everything else a bordered grid: the register of a dashboard someone checks in passing.</figcaption>
+      </figure>
+    </div>
+
+    <p class="fm-footnote">Every figure on this page is computed from <code>@fogmode/engine</code>’s real buffer, confidence and state-machine constants for the NDLS → CNB → LKO demo journey (heavy luggage, adjacent platform, fog active, a 15-minute reported delay pinged 2 minutes ago), anchored to a fixed 6:48 PM so both cards stay identical. Nothing here is illustrative, and neither file is wired into the live app yet.</p>
+  </div>
+</body>
+</html>
