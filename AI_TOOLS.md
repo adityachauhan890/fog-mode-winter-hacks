@@ -41,3 +41,8 @@ Fog Mode was built for Winter Hacks 2026 (Bharat Builds Tour) using Claude Code 
 
 - Used Claude Code to restyle `/web` only (no infra/engine/API changes) for the demo recording: a dark winter-slate theme with Plus Jakarta Sans + JetBrains Mono, a redesigned hero risk card (confidence gauge, animated uncertainty timeline with a real buffer breakdown, state-change pulse), a visual corridor route strip, a numbered Fog Chaos Simulator deck, boarding-pass-style recovery rows, and a slide-over Live AWS Proof Inspector with a pipeline flow strip and copy-to-clipboard IDs. Added the SMS-preview toggle `/web` was missing (required by `CLAUDE.md`'s NotificationAdapter/India-SNS rule) with the simulated/DLT-inactive disclaimer intact. `prefers-reduced-motion` disables all animation; `idempotencyKey` was deliberately left out of the Proof Inspector since the current trace API doesn't expose it and adding it would require touching `/infra`, which was out of scope — flagged to the author rather than fabricated.
 
+
+## Demo video and telemetry-ordering fix (2026-12-20)
+
+- Used Claude Code to write the `demo/` scripts (Playwright capture of the live site, FFmpeg captions) that generate the demo video. The UI is not mocked; the recorder aborts if live backend outcomes don't match the captions.
+- Recording exposed a bug: the backend chose the latest telemetry ping by event time, so the GPS Blackout and Fog Cascade presets lost to the demo trip's freshly seeded ping. Claude Code changed `getLatestTelemetrySnapshot` to select by a new `ingestedAt` write time, and checked it by running the API handler against in-memory AWS stubs.

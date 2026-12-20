@@ -69,7 +69,7 @@ All of 2.1–2.4 are pure functions in `packages/engine/src/*.ts`, barrel-export
 
 **DynamoDB — 4 compact tables, `PAY_PER_REQUEST`** (chosen over single-table: simpler to reason about and debug live in front of judges, cost is irrelevant at this scale):
 1. **JourneysTable** — PK `journeyId`. `legs`, `mobilityPreset`, `platformTransferScenario`, `subscriberEmail`, `subscriptionArn`, `currentState`, `lastEvaluatedAt`. The 5-min sweep does a bounded `Scan` (acceptable at hackathon scale; noted as the one spot a GSI could later optimize).
-2. **TelemetrySnapshotsTable** — PK `journeyId`, SK `pingEpochMillis`. `legIndex`, `reportedDelayMinutes`, `minutesSinceLastPingAtCapture`, **TTL attr `ttl`** (now+24h). Latest ping via `Query ScanIndexForward:false Limit:1`.
+2. **TelemetrySnapshotsTable** — PK `journeyId`, SK `pingEpochMillis`. `legIndex`, `reportedDelayMinutes`, `minutesSinceLastPingAtCapture`, **TTL attr `ttl`** (now+24h). Latest ping = highest `ingestedAt` (write time) across the journey's rows, so a late-arriving stale ping still takes effect.
 3. **AlertLedgerTable** — PK `idempotencyKey`. `journeyId`, `targetState`, `transitionEpochBucket`, `delayBucket` (debug-only, round(delay/5)*5, not part of the key), `snsMessageId`, `outcome` (`SENT`|`SUPPRESSED_DUPLICATE`). Conditional `PutItem` is the double-send guard.
 4. **ExecutionTraceTable** — PK `journeyId`, SK `traceEpochMillis`. `triggerSource` (`SCHEDULED_TICK`|`TELEMETRY_EVENT`|`MANUAL_API`), `eventBridgeEventId`, `beforeState`/`afterState`, `riskMathBreakdown` (map), `ledgerOutcome`, `snsMessageId`, TTL 48h (demo-only). Feeds the Proof Inspector.
 

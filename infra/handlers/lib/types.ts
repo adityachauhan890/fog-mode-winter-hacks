@@ -31,7 +31,10 @@ export interface JourneyRecord {
 
 export interface TelemetrySnapshotRecord {
   journeyId: string;
+  /** When the train reported its position (event time); drives staleness. */
   pingEpochMillis: number;
+  /** When we wrote the snapshot; decides which one is latest. Absent on rows written before this field existed. */
+  ingestedAt?: number;
   legIndex: number;
   reportedDelayMinutes: number;
   ttl: number;
