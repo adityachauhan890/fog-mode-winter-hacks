@@ -30,6 +30,7 @@ export function RouteStrip(props: RouteStripProps) {
 
   return (
     <div className="relative overflow-hidden rounded-lg border border-slate-700/60 bg-elevated px-4 py-3.5">
+      <div className="route-fog-drift" />
       <div
         className="pointer-events-none absolute inset-0"
         style={{

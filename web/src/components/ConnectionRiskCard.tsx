@@ -4,6 +4,8 @@ import { ConfidenceGauge } from "./ConfidenceGauge.js";
 import { UncertaintyTimeline } from "./UncertaintyTimeline.js";
 import type { BufferBreakdown } from "../lib/bufferBreakdown.js";
 import { describeFreshness, estimateMinutesSincePing } from "../lib/freshness.js";
+import { useAnimatedNumber } from "../lib/useAnimatedNumber.js";
+import { usePointerLight } from "../lib/usePointerLight.js";
 import { STATE_BADGE_CLASS, STATE_HEX, STATE_LABEL } from "../lib/stateStyles.js";
 
 function fmtMin(min: number): string {
@@ -56,10 +58,16 @@ export function ConnectionRiskCard(props: ConnectionRiskCardProps) {
   }, [state]);
 
   const isMissedOrAtRisk = state === "AT_RISK" || state === "MISSED";
+  const animatedMargin = useAnimatedNumber(pessimisticEffectiveMargin);
+  const { containerRef, lightRef } = usePointerLight<HTMLDivElement>();
 
   return (
-    <div className="rounded-xl border border-slate-700/60 bg-panel p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div
+      ref={containerRef}
+      className="relative overflow-hidden rounded-xl border border-slate-700/60 bg-panel p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]"
+    >
+      <span ref={lightRef} className="pointer-light" aria-hidden="true" />
+      <div className="relative flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span
             className={`rounded-full border px-3 py-1 text-sm font-semibold tracking-wide ${STATE_BADGE_CLASS[state]} ${pulse ? "state-pulse" : ""}`}
@@ -72,13 +80,13 @@ export function ConnectionRiskCard(props: ConnectionRiskCardProps) {
               isMissedOrAtRisk ? "border-missed/40 text-red-400" : "border-slate-700/60 text-slate-300"
             }`}
           >
-            {fmtMin(pessimisticEffectiveMargin)}
+            {fmtMin(animatedMargin)}
           </span>
         </div>
         <span className="text-xs font-medium text-slate-500">{source}</span>
       </div>
 
-      <div className="mt-4 flex items-center gap-4">
+      <div className="relative mt-4 flex items-center gap-4">
         <ConfidenceGauge confidence={confidence} />
         <div>
           <div className="text-[11px] font-semibold text-slate-500">Telemetry freshness</div>
@@ -95,7 +103,7 @@ export function ConnectionRiskCard(props: ConnectionRiskCardProps) {
         </div>
       </div>
 
-      <div className="mt-5">
+      <div className="relative mt-5">
         <UncertaintyTimeline
           earliestEtaEpochMs={earliestEtaEpochMs}
           expectedEtaEpochMs={expectedEtaEpochMs}

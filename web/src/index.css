@@ -154,6 +154,60 @@ body {
   }
 }
 
+/* Pointer-tracked card light: clipped inside the card, gated to fine pointers with
+   motion allowed by usePointerLight.ts, which never sets its position otherwise. */
+.pointer-light {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 180px;
+  height: 180px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, color-mix(in oklab, var(--color-frost) 38%, transparent) 0%, transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+  will-change: transform, opacity;
+}
+
+/* Confidence gauge arc: state-driven, so it needs its own reduced-motion fallback. */
+.gauge-arc {
+  transition: stroke-dashoffset 500ms ease, stroke 500ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gauge-arc {
+    transition: none;
+  }
+}
+
+/* A second, independent fog layer that drifts slowly behind the route strip,
+   separate from its severity-driven radial overlay. */
+.route-fog-drift {
+  position: absolute;
+  inset: -30% -10%;
+  pointer-events: none;
+  background: radial-gradient(ellipse 55% 70% at 30% 40%, rgba(148, 163, 184, 0.1), transparent 70%);
+  opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .route-fog-drift {
+    animation: route-fog-drift 22s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes route-fog-drift {
+  from {
+    transform: translateX(-4%);
+    opacity: 0.55;
+  }
+  to {
+    transform: translateX(4%);
+    opacity: 0.85;
+  }
+}
+
 @keyframes soft-pop {
   0% {
     transform: scale(1);

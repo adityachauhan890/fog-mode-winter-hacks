@@ -1,3 +1,5 @@
+import { useAnimatedNumber } from "../lib/useAnimatedNumber.js";
+
 export interface ConfidenceGaugeProps {
   confidence: number;
   size?: number;
@@ -11,6 +13,7 @@ export function ConfidenceGauge({ confidence, size = 56 }: ConfidenceGaugeProps)
   const pct = Math.max(0, Math.min(1, confidence));
   const offset = circumference * (1 - pct);
   const color = pct >= 0.7 ? "var(--color-safe)" : pct >= 0.4 ? "var(--color-watch)" : "var(--color-at-risk)";
+  const animatedPct = useAnimatedNumber(pct * 100);
 
   return (
     <div className="relative" style={{ width: size, height: size }}>
@@ -24,6 +27,7 @@ export function ConfidenceGauge({ confidence, size = 56 }: ConfidenceGaugeProps)
           strokeWidth={STROKE}
         />
         <circle
+          className="gauge-arc"
           cx={size / 2}
           cy={size / 2}
           r={radius}
@@ -33,11 +37,10 @@ export function ConfidenceGauge({ confidence, size = 56 }: ConfidenceGaugeProps)
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
-          style={{ transition: "stroke-dashoffset 500ms ease, stroke 500ms ease" }}
         />
       </svg>
       <div className="absolute inset-0 flex items-center justify-center">
-        <span className="tnum text-xs font-semibold text-slate-200">{Math.round(pct * 100)}%</span>
+        <span className="tnum text-xs font-semibold text-slate-200">{Math.round(animatedPct)}%</span>
       </div>
     </div>
   );

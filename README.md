@@ -82,3 +82,6 @@ npm run dev --workspace=@fogmode/web
 - The alert-ledger idempotency key buckets by a 10-minute window; a journey that stays `AT_RISK`/`MISSED` across many hours would eventually re-alert once per bucket rather than suppressing forever. Fine for a demo timescale; a production system would track "already notified for this state" independent of time.
 - `JourneysTable` has no TTL and the 5-minute sweep does a bounded `Scan` — both acceptable at hackathon scale; a GSI on `currentState` would be the first scaling step.
 - Recovery-train candidates are supplied per journey (hardcoded for the demo example, user-entered as empty for custom journeys) since there's no live timetable API in scope.
+
+**Live Demo:** https://main.da7f9onc3zv7c.amplifyapp.com
+
